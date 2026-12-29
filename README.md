@@ -1,8 +1,8 @@
-# Gaze the Maze
+# Where the Baize Ends
 
 **[Play it now](https://muhammadyahya786scholar-glitch.github.io/gaze-the-maze/)**, free, in your browser, on a computer or a phone.
 
-[![Gaze the Maze](share.jpg)](https://muhammadyahya786scholar-glitch.github.io/gaze-the-maze/)
+[![Where the Baize Ends](share.jpg)](https://muhammadyahya786scholar-glitch.github.io/gaze-the-maze/)
 
 You're about an inch tall, and the best player in the building is trying to pot you. Cross a snooker table that has a whole world living on it: rain, chalk storms, snow, raffle-ticket blossom and a power cut. Then the table breaks.
 
