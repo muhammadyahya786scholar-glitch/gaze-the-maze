@@ -1,0 +1,25 @@
+{
+ "name": "Gaze the Maze",
+ "short_name": "Gaze the Maze",
+ "description": "You're an inch tall, and the best player in the building is trying to pot you. A free 3D story game for phone and computer.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#1b130e",
+ "theme_color": "#1b130e",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

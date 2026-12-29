@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gaze the Maze</title>
+<meta name="claude:search" content="A 3D story game played in the browser. You guide one of two small souls across a giant snooker table built like a handmade stop-motion set of matchboxes, cardboard and thread, while an old master strikes object balls at you. Dodge or ward each ball, use soul powers, survive a tilting table, then jump, fly and grapple across broken pieces, onto walls and ceilings as gravity turns and the pace rises, through six voiced chapters. Dodging game, billiards and pool adventure, indie action.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b130e">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--SITE-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Itim&family=Londrina+Solid:wght@300;400;900&display=swap">
+<style>
+:root{color-scheme:light;--paper:#eadcb8;--ink:#241a13;--red:#a02a1c;--cloth:#1d4a33;--accent:#d8a522;--cut:"Londrina Solid",Impact,sans-serif;--hand:"Itim","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#1b130e;color:var(--ink);font:18px/1.4 var(--hand);-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3{font-family:var(--cut);font-weight:900;line-height:.95;margin:0;text-wrap:balance}
+p{margin:0}
+.pap{position:relative;isolation:isolate}
+.pap::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(transparent 0 27px,rgba(70,90,120,.13) 27px 28px),radial-gradient(circle at 82% 18%,rgba(120,70,20,.2) 0 22px,transparent 24px),radial-gradient(circle at 12% 94%,rgba(120,70,20,.16),transparent 90px),var(--paper);filter:url(#rough);box-shadow:3px 5px 0 rgba(20,10,4,.5)}
+button{font:400 23px/1.1 var(--cut);color:var(--ink);background:none;border:0;min-height:46px;padding:9px 18px;cursor:pointer;position:relative;isolation:isolate}
+button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);filter:url(#rough);box-shadow:2px 3px 0 rgba(20,10,4,.5)}
+button:nth-child(odd){rotate:-1deg}button:nth-child(even){rotate:.8deg}
+button:hover::before{background:#fff5d8}button:focus-visible{outline:3px dashed var(--red);outline-offset:4px}
+.main{color:#fbf0d2;font-weight:900}.main::before{background:var(--red)}.main:hover::before{background:#bb3524}
+.screen{position:fixed;inset:0;display:none;z-index:5}.screen.on{display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter><filter id="cut" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></svg>
+<canvas id="view" aria-label="The table"></canvas>
+
+<style>
+#title,#pick{padding-left:max(18px,env(safe-area-inset-left,0px))!important;padding-right:max(18px,env(safe-area-inset-right,0px))!important}
+#title{flex-direction:column;justify-content:space-between;align-items:flex-start;padding:clamp(18px,4vw,44px)}
+#title h1{font-size:clamp(66px,13vw,150px);line-height:.8;color:#f1e4c2;filter:url(#cut)}
+#title h1 span{display:block}#title h1 i{display:inline-block;font-style:normal;text-shadow:4px 5px 0 #2a1810}
+#title h1 span:nth-child(2){margin-left:.5em}#title h1 span:nth-child(3){margin-left:.15em}
+#title p{padding:10px 18px;margin:18px 0 0 6px;max-width:25em;rotate:-1.2deg}
+#menu{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#load{color:#f1e4c2}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+</style>
+<section id="title" class="screen on">
+  <div><h1 aria-label="Gaze the Maze"><span>Gaze</span><span>the</span><span>Maze</span></h1>
+  <p class="pap">You're about an inch tall and the best player in the building is trying to pot you.</p></div>
+  <div id="menu"><span id="load">Brushing the table…</span></div>
+</section>
+
+<style>
+#pick{flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(14px,3vw,32px)}
+#pick h2{font-size:clamp(34px,6vw,60px);color:#f1e4c2;text-shadow:3px 4px 0 #2a1810;filter:url(#cut)}
+.souls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,40px);width:min(940px,100%)}
+.souls button{padding:16px 20px;text-align:left;font:17px/1.35 var(--hand)}
+.souls h3{font-size:40px}.souls span,.souls b{display:block;margin-top:7px;font-weight:400}.souls b{color:var(--red)}
+@media(max-width:520px){.souls button{font-size:15px;padding:12px}.souls h3{font-size:30px}}
+</style>
+<section id="pick" class="screen">
+  <h2>Who's going?</h2>
+  <div class="souls">
+    <button id="pick-oren"><h3>Oren</h3><span>Lives in a broken cube of chalk. Complains about it.</span><b><u class="kq">Q: </u>draws a chalk circle balls can't cross</b><b><u class="kq">R: </u>loses his temper and sets fire to things</b></button>
+    <button id="pick-isha"><h3>Isha</h3><span>Fell off this table once. Somebody glued her back with gold.</span><b><u class="kq">Q: </u>leaves a copy of herself for him to aim at</b><b><u class="kq">R: </u>hushes the table so everything slows but her</b></button>
+  </div>
+</section>
+
+<style>
+#list,#help,#pause,#over,#tally{align-items:center;justify-content:center;padding:14px;background:rgba(27,17,10,.55)}
+.sheet{width:min(600px,100%);max-height:100%;overflow:auto;padding:clamp(22px,4vw,38px);rotate:-.5deg}
+.sheet h2{font-size:clamp(36px,6vw,56px);margin-bottom:8px;color:var(--red)}.sheet .row{margin-top:22px}
+.sheet button::before{background:#f8edcf}.sheet .main::before{background:var(--red)}
+#chs{display:grid;gap:2px;margin-top:10px}
+#chs button{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;rotate:none;border-bottom:2px solid rgba(36,26,19,.25);padding-inline:4px}#chs button::before{display:none}#chs button:hover{color:var(--red)}
+#chs button:disabled{opacity:.45;cursor:default}#chs i{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid var(--ink)}
+#chs small{font:16px var(--hand)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;margin:14px 0}dt{font:900 22px/1.2 var(--cut);color:var(--red)}dd{margin:0}
+#sums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}#sums b{display:block;font:900 42px/1 var(--cut)}#sums span{font-size:16px}
+</style>
+<section id="list" class="screen"><div class="sheet pap"><h2>Chapters</h2><div id="chs"></div><div class="row"><button data-back>Back</button></div></div></section>
+<section id="help" class="screen"><div class="sheet pap"><h2>House rules</h2>
+  <p>He hits the white. The white hits another ball. That ball comes for you. He chalks his line first, so get off it.</p>
+  <p id="tips" hidden style="margin-top:12px">Left thumb anywhere on the left moves you. On the right: <b>Dash</b> slips through danger, <b>Ward</b> knocks a ball away, <b>Hit</b> smacks moths, bells and balls. The two small ones are your soul powers, <b>Storm</b> calls the lightning and <b>Ball</b> puts you inside one. When the table breaks, the red button jumps: keep holding it to fly. You can resize or swap the buttons from Pause.</p>
+  <dl><dt>WASD</dt><dd>Move. Arrows work too.</dd><dt>Space</dt><dd>Dash</dd><dt>E</dt><dd>Ward: knock a ball away as it reaches you. Click works too.</dd><dt>F</dt><dd>Hit: moths, bells, dominoes, and balls. Aim one at a pocket and it goes. Right click works too.</dd><dt>T</dt><dd>Strike the ground and it rains lightning. Then you're charged: full chalk, faster feet, and F throws bolts. From chapter 2.</dd><dt>X</dt><dd>Climb inside a ball and drive it for a while. Nothing can hurt you. From chapter 3.</dd><dt>Q</dt><dd>Small power, costs under half your chalk</dd><dt>R</dt><dd>Big power, costs the whole stick</dd><dt>When it tilts</dt><dd>Balls roll downhill. So do you. Climb, dodge, hide behind things.</dd><dt>When it breaks</dt><dd>Space jumps, hold it to fly. Shift dashes. E throws your hand at brass rings or the next piece. Q makes a step under your feet.</dd><dt>When it turns</dt><dd>Red cards roll the room. Walls and ceilings become the floor.</dd><dt>Esc</dt><dd>Pause. You can put your own song on the obstacle courses from there.</dd></dl>
+  <p>Every ball that misses you fills the lamp, the clock and your chalk. Fill the lamp and the rope drops. If the white touches you that's a foul, four points to you.</p>
+  <div class="row"><button data-back>Back</button></div></div></section>
+<section id="pause" class="screen"><div class="sheet pap"><h2>Paused</h2><div class="row"><button class="main" id="resume">Carry on</button><button id="p-retry">Back to last lamp</button><button id="p-diff"></button><span id="pad" class="row"><button id="p-size"></button><button id="p-side"></button><button id="p-snd">Sound on</button></span><button id="own-b">Use my own song</button><input id="own-f" type="file" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.wav,.ogg,.mp4" hidden><button id="p-quit">Quit to menu</button></div></div></section>
+<section id="over" class="screen"><div class="sheet pap"><h2 id="over-h"></h2><p id="over-p"></p><div class="row"><button class="main" id="again">Try again</button><button id="o-quit">Quit to menu</button></div></div></section>
+<section id="tally" class="screen"><div class="sheet pap"><h2 id="t-h"></h2><p id="t-p"></p><div id="sums"></div><div class="row"><button class="main" id="t-next"></button></div></div></section>
+
+<style>
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}#hud.on{display:block}
+#board{position:absolute;top:14px;left:14px;padding:9px 20px 8px;rotate:-1.6deg;display:flex;gap:20px;align-items:flex-end}
+#board b{display:block;font:900 44px/.9 var(--cut);font-variant-numeric:tabular-nums}#board span{font-size:15px}#h-break b{font-size:30px;color:var(--red)}
+#board .up b,#h-time.up b{animation:up .3s steps(3)}@keyframes up{40%{transform:scale(1.25) rotate(-5deg)}}
+#h-time{position:absolute;top:16px;right:20px;width:min(250px,25vw);text-align:right;color:#f4e8c8;text-shadow:2px 2px 0 #241a13}
+#h-time b{font:900 46px/.9 var(--cut)}#h-time span{display:none}
+#match{height:9px;margin-top:5px;position:relative;background:rgba(36,26,19,.55)}
+#match i{position:absolute;right:0;top:0;bottom:0;width:calc(var(--t,1)*100%);background:#d9b57c;border:solid #241a13;border-width:1px 0 2px}
+#match i::before{content:"";position:absolute;left:-9px;top:-5px;width:15px;height:17px;border-radius:50% 50% 45% 45%;background:#a02a1c;border:2px solid #241a13}
+#h-time.low b{color:#ff9a7c}
+#lamp{position:absolute;top:16px;left:50%;transform:translateX(-50%);text-align:center;color:#f4e8c8;text-shadow:2px 2px 0 #241a13;font-size:18px;width:max-content;max-width:38vw}
+#pips{display:flex;gap:6px;justify-content:center;margin-bottom:3px}#pips i{width:19px;height:19px;border-radius:50%;border:3px solid #f4e8c8;filter:url(#rough)}#pips i.on{background:var(--accent)}
+#life{position:absolute;left:18px;bottom:16px;display:flex;gap:4px;color:#f4e8c8}
+#life i{width:9px;height:44px;margin-right:9px;background:#e2c28c;border:2px solid #241a13;position:relative;rotate:4deg}#life i:nth-child(2){rotate:-3deg}
+#life i::before{content:"";position:absolute;left:-6px;top:-17px;width:17px;height:24px;border-radius:60% 40% 50% 50%/80% 70% 40% 40%;background:#e98a25;border:2px solid #241a13}
+#life i.off{background:#4b3a2c;height:26px;margin-top:18px}#life i.off::before{width:10px;height:10px;left:-3px;top:-7px;background:#241a13}
+#skills{position:absolute;left:96px;bottom:12px;width:250px;color:#f4e8c8;text-shadow:2px 2px 0 #241a13;font-size:16px}
+#chalkbar{height:20px;background:rgba(36,26,19,.5);position:relative;border:2px solid #241a13;margin-bottom:5px}#chalkbar i{display:block;height:100%;background:#5f9fce;transform-origin:left}#chalkbar::after{content:"";position:absolute;left:40%;top:-4px;bottom:-4px;border-left:3px solid #f4e8c8}
+#skills p span{opacity:.45;margin-right:14px}#skills p span.ok{opacity:1}
+.cool{display:flex;gap:8px;margin-bottom:6px;font-size:15px}.cool span{flex:1}.cool em{font-style:normal}#hud.run #h-time{display:none}.cool div{height:4px;background:rgba(36,26,19,.5)}.cool i{display:block;height:100%;background:#f4e8c8;transform-origin:left}
+#bark{position:absolute;left:50%;top:118px;transform:translateX(-50%) rotate(-1deg);width:min(620px,88vw);text-align:center;font:400 27px/1.15 var(--cut);color:#f4e8c8;text-shadow:2px 3px 0 #241a13;opacity:0}#bark.on{opacity:1}
+.pop{position:absolute;font:900 30px/1 var(--cut);color:#f8edcf;transform:translate(-50%,-50%) rotate(-4deg);text-shadow:2px 3px 0 #241a13;animation:pop 1s steps(9) forwards;white-space:nowrap}
+@keyframes pop{0%{scale:.5}12%{scale:1.15}20%{scale:1}80%{opacity:1}100%{opacity:0;margin-top:-54px}}
+#hurt{position:absolute;inset:0;border:26px solid var(--red);filter:url(#rough);opacity:0}
+#tools{position:absolute;right:14px;bottom:14px;display:flex;gap:10px;pointer-events:auto}#tools button{font-size:18px;min-height:44px;padding:6px 14px}
+#touch{display:none}
+/* phones and tablets: thumbs at the bottom, everything to read at the top */
+body{--u:calc(clamp(50px,14.5vmin,78px)*var(--bs,1));--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.sheet,#title,#pick{touch-action:pan-y}
+.touch #touch{display:block;position:absolute;inset:0 var(--sr) var(--sb) var(--sl)}.touch #touch.lefty{direction:rtl}
+#zone{position:absolute;inset-inline-start:0;bottom:0;width:46%;height:72%;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:calc(var(--u)*2.1);height:calc(var(--u)*2.1);border-radius:50%;background:rgba(36,26,19,.32);border:3px solid rgba(244,232,200,.75);pointer-events:none;inset-inline-start:calc(var(--u)*.35);bottom:calc(var(--u)*.35);opacity:.65}
+#stick.held{opacity:1}#stick i{position:absolute;left:50%;top:50%;width:calc(var(--u)*.86);height:calc(var(--u)*.86);margin:calc(var(--u)*-.43);border-radius:50%;background:#f4e8c8;border:3px solid #241a13}
+#touch button{position:absolute;direction:ltr;width:calc(var(--u)*var(--z,1));height:calc(var(--u)*var(--z,1));min-height:0;inset-inline-end:calc(var(--u)*var(--x));bottom:calc(var(--u)*var(--y));padding:0;pointer-events:auto;touch-action:none;rotate:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:calc(var(--u)*.215);line-height:1;color:var(--ink)}
+#touch button[hidden]{display:none}
+#touch button::before{border-radius:50%;filter:none;border:3px solid #241a13;box-shadow:0 4px 0 rgba(20,10,4,.55);background:conic-gradient(rgba(36,26,19,.62) calc(var(--cd,0)*360deg),transparent 0),var(--paper)}
+#touch button svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#touch button.dim{opacity:.55}#touch button.held{scale:.9}#touch button.hot::before{background:conic-gradient(rgba(36,26,19,.62) calc(var(--cd,0)*360deg),transparent 0),#f0c04a}
+#b-dash{--z:1.36;--x:.22;--y:.28}#b-ward{--z:1.08;--x:1.72;--y:.2}#b-p1{--z:.88;--x:2.92;--y:.28}#b-m{--z:1.08;--x:1.52;--y:1.42}#b-p2{--z:.88;--x:2.72;--y:1.3}#b-d2{--z:.94;--x:.34;--y:1.8}#b-t{--z:.9;--x:.34;--y:2.86}#b-x{--z:.9;--x:1.4;--y:2.62}
+#touch #b-dash{color:#fbf0d2}#touch #b-dash::before{background:var(--red)}
+.touch .cool,.touch #skills p,.touch #mute{display:none}
+.touch #board{top:calc(10px + var(--st));left:calc(10px + var(--sl));padding:6px 13px 5px;gap:12px}.touch #board b{font-size:28px}.touch #h-break b{font-size:21px}.touch #board span{font-size:13px}
+.touch #h-time{top:calc(8px + var(--st));right:calc(66px + var(--sr));width:min(150px,24vw)}.touch #h-time b{font-size:34px}
+.touch #tools{top:calc(10px + var(--st));right:calc(10px + var(--sr));bottom:auto}.touch #tools button{width:46px;height:46px;padding:0;font-size:0}.touch #b-pause::after{content:"";position:absolute;inset:14px 15px;border:solid var(--ink);border-width:0 5px}
+.touch #life{bottom:auto;top:calc(88px + var(--st));left:calc(18px + var(--sl));scale:.72;transform-origin:left top}
+.touch #skills{bottom:auto;top:calc(84px + var(--st));left:calc(84px + var(--sl));width:96px}.touch #chalkbar{height:14px}
+.touch #lamp{top:calc(12px + var(--st));font-size:15px;max-width:34vw;white-space:normal}.touch #pips i{width:14px;height:14px}
+.touch #bark{top:calc(84px + var(--st));font-size:20px;width:min(420px,50vw)}
+.touch #sub{bottom:calc(10px + var(--sb));max-width:40vw;padding:5px 12px 6px}.touch #sub span{font-size:15px}.touch #sub b{font-size:14px}
+.touch .pop{font-size:23px}
+@media (orientation:portrait){.touch #lamp{top:calc(122px + var(--st));max-width:80vw}.touch #bark{top:calc(178px + var(--st));width:88vw}.touch #sub{bottom:calc(var(--u)*4.05 + var(--sb));max-width:88vw}#zone{width:44%;height:56%}}
+@media (max-height:500px){.sheet{padding:16px 22px}.sheet h2{font-size:32px}.sheet .row{margin-top:12px}#title h1{font-size:clamp(50px,20vh,90px)}#title p{margin-top:8px;font-size:15px;padding:6px 14px}.souls button{padding:8px 14px;font-size:14px;line-height:1.25}.souls h3{font-size:25px}#pick h2{font-size:28px}#talk{padding:8px 16px 4px}#line{font-size:17px;min-height:2.8em}#face{width:62px;height:62px}#talk .row{margin-top:0}#sums{gap:6px;margin-top:8px}#sums b{font-size:28px}}
+.kq{text-decoration:none}.touch .kq{display:none}#pad{display:none}.touch #pad{display:flex}
+@media(max-width:560px){#board{padding:7px 12px;gap:11px}#board b{font-size:32px}#h-break b{font-size:24px}#lamp{top:74px;max-width:60vw}#bark{top:142px;font-size:22px}#h-time b{font-size:36px}}
+</style>
+<div id="hud">
+  <div id="hurt"></div>
+  <div id="board" class="pap"><div id="h-score"><b>0</b><span>Score</span></div><div id="h-break"><b>0</b><span>Break</span></div></div>
+  <div id="h-time"><b>0</b><span>Seconds</span><div id="match"><i></i></div></div>
+  <div id="lamp"><div id="pips"></div><span id="goal"></span></div>
+  <div id="bark"></div>
+  <div id="skills"><div class="cool"><span><em id="l-dash">Dash</em><div><i id="s-dash"></i></div></span><span><em id="l-ward">Ward</em><div><i id="s-ward"></i></div></span></div><div id="chalkbar"><i id="s-pow"></i></div><p><span id="s-p1"></span><span id="s-p2"></span></p><p><span class="ok">F  Hit</span><span id="s-p4">T  Thunder</span><span id="s-p5">X  Ball</span></p></div>
+  <div id="life"></div>
+  <div id="touch"><div id="zone"></div><div id="stick"><i></i></div><button id="b-dash" aria-label="Dash"><svg viewBox="0 0 100 100"><path d="M10 34h44M20 56h44M10 78h44M58 20l30 32-30 32"/></svg><span>Dash</span></button><button id="b-ward" aria-label="Ward"><svg viewBox="0 0 100 100"><path d="M50 8 86 22v28c0 22-16 36-36 44C30 86 14 72 14 50V22Z"/></svg><span>Ward</span></button><button id="b-m" aria-label="Hit"><svg viewBox="0 0 100 100"><path d="M16 84 62 38M54 18l30 28M70 10l22 22-14 14-30-28Z"/></svg><span>Hit</span></button><button id="b-p1" aria-label="Circle"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" stroke-dasharray="17 11"/><circle cx="50" cy="50" r="7"/></svg><span>Circle</span></button><button id="b-p2" aria-label="Temper"><svg viewBox="0 0 100 100"><path d="M50 92c-26 0-34-20-28-36 4 6 8 8 12 8C28 40 44 26 48 8c22 14 36 34 32 56-3 16-14 28-30 28Z"/></svg><span>Temper</span></button><button id="b-d2" aria-label="Dash"><svg viewBox="0 0 100 100"><path d="M10 34h44M20 56h44M10 78h44M58 20l30 32-30 32"/></svg><span>Dash</span></button><button id="b-t" aria-label="Storm"><svg viewBox="0 0 100 100"><path d="M58 6 22 56h24l-8 38 40-54H52Z"/></svg><span>Storm</span></button><button id="b-x" aria-label="Ball"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><circle cx="58" cy="38" r="12"/><path d="M20 64q24 18 58 6"/></svg><span>Ball</span></button></div>
+  <div id="tools"><button id="mute">Sound on</button><button id="b-pause">Pause</button></div>
+</div>
+
+<style>
+#card{position:fixed;left:0;right:0;top:34%;z-index:4;display:none;pointer-events:none;justify-content:center;padding:0 16px}
+#card.on{display:flex}#card.on>div{animation:card 4.4s steps(40) both}
+#card>div{padding:20px 40px 18px;rotate:-2deg;text-align:center}@keyframes card{0%{transform:translateX(-120vw)}9%{transform:translateX(12px)}12%,88%{transform:none}100%{transform:translateX(120vw)}}
+#card h2{font-size:clamp(44px,8vw,86px)}#card p{font-size:21px;margin-top:6px}
+#talk{position:fixed;left:50%;bottom:clamp(12px,3vh,34px);transform:translateX(-50%) rotate(-.4deg);z-index:6;width:min(780px,calc(100% - 28px));display:none;grid-template-columns:auto 1fr;gap:2px 18px;padding:16px 22px 10px;cursor:pointer}#talk.on{display:grid}
+#face{grid-row:1/3;width:96px;height:96px;align-self:center}#face svg{width:100%;height:100%}#talk.none{grid-template-columns:1fr}#talk.none #face{display:none}
+#who{font:900 25px/1.1 var(--cut);color:var(--red);min-height:1.1em}#line{font-size:21px;line-height:1.35;min-height:4.05em}
+#talk .row{grid-column:1/-1;justify-content:space-between}#talk button{font-size:18px;min-height:40px;padding:6px 10px}#talk button::before{display:none}#talk button:hover{color:var(--red)}
+#fade{position:fixed;inset:0;background:#f1e4c2;z-index:4;opacity:0;pointer-events:none;transition:opacity 1.4s steps(12)}
+@media(max-width:520px){#face{width:62px;height:62px}#line{font-size:18px}}
+</style>
+<div id="card"><div class="pap"><h2></h2><p></p></div></div>
+<div id="fade"></div>
+<style>
+#sub{position:fixed;left:50%;bottom:clamp(96px,15vh,150px);transform:translateX(-50%) rotate(-.6deg);z-index:4;width:max-content;max-width:min(560px,86vw);padding:8px 20px 9px;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}#sub.on{opacity:1}
+#sub b{font:900 18px/1.1 var(--cut);color:var(--red);display:block}#sub b:empty{display:none}#sub span{font-size:19px;line-height:1.3}
+#wipe{position:fixed;inset:-4vh -4vw;z-index:9;display:grid;grid-template-rows:repeat(5,1fr);pointer-events:none}
+#wipe i{background:var(--paper);transform:translateX(-112%);margin:-6px 0;box-shadow:0 5px 0 rgba(20,10,4,.35)}#wipe i:nth-child(even){background:#d9c795;transform:translateX(112%)}#wipe i:nth-child(3){background:var(--red)}
+#wipe.on i{transform:none;transition:transform .34s cubic-bezier(.3,.9,.4,1)}#wipe.off i{transform:translateX(112%);transition:transform .42s cubic-bezier(.6,0,.8,.4)}#wipe.off i:nth-child(even){transform:translateX(-112%)}
+#wipe i:nth-child(2){transition-delay:.03s!important}#wipe i:nth-child(4){transition-delay:.06s!important}#wipe i:nth-child(5){transition-delay:.02s!important}
+#tally{background:none!important;justify-content:flex-end!important;padding-right:clamp(14px,5vw,70px)!important}#tally .sheet{width:min(430px,100%)}
+
+</style>
+<div id="sub" class="pap"><b id="sub-w"></b><span id="sub-t"></span></div>
+<div id="wipe"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="talk" class="pap"><div id="face"></div><div id="who"></div><div id="line"></div><div class="row"><button id="skip">Skip</button><button id="next">Next</button></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>addEventListener('error',e=>{const l=document.getElementById('load');if(l)l.textContent='The 3D table could not load here. Check your connection and that WebGL is on, then reload.'},true)</script>
+<script type="module">
